@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNetwork Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta http-equiv="refresh" content="30">
+</head>
+
+<body class="bg-light">
+    <div class="container py-5">
+        <h2 class="text-primary fw-bold mb-4">🛰️ SmartNetwork Monitor</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">Latency History: Gateway (192.168.2.1)</div>
+            <div class="card-body"><canvas id="latencyChart" style="height:250px"></canvas></div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Vendor</th>
+                            <th>MAC Address</th>
+                            <th>Status</th>
+                            <th>Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for device in devices %}
+                        <tr>
+                            <td>{{ device.ip_address }}</td>
+                            <td>{{ device.vendor }}</td>
+                            <td><code>{{ device.mac_address }}</code></td>
+                            <td><span
+                                    class="badge {% if device.status=='UP' %}bg-success{% else %}bg-danger{% endif %}">{{
+                                    device.status }}</span></td>
+                            <td>{{ device.latency_ms }} ms</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('latencyChart').getContext('2d');
+
+            // These variables are now passed safely from Flask as JSON
+            const labels = {{ labels | tojson | safe
+        }};
+        const latencyData = {{ values | tojson | safe }};
+
+        console.log("Chart Labels:", labels);
+        console.log("Chart Data:", latencyData);
+
+        if (latencyData.length > 0) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Gateway Latency (ms)',
+                        data: latencyData,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'ms' } }
+                    }
+                }
+            });
+        } else {
+            console.warn("No history data found for 192.168.2.1 yet.");
+        }
+    });
+    </script>
+</body>
+
+</html>
