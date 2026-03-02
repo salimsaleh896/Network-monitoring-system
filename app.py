@@ -10,7 +10,7 @@ db_config = {
     'database': 'network_monitor',
     'port': 3305
 }
-# Replace your index() function with this updated version
+
 
 
 @app.route('/')
